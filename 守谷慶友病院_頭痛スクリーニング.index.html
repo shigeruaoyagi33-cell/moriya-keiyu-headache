@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>頭痛スクリーニング問診票 | 守谷慶友病院 頭痛診療部門</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --navy: #1F4E79;
+    --blue: #2E75B6;
+    --lblue: #E6F1FB;
+    --dblue: #0C447C;
+    --green: #1D7A4A;
+    --lgreen: #E8F5EE;
+    --amber: #B45309;
+    --lamber: #FEF3C7;
+    --red: #B91C1C;
+    --lred: #FEE2E2;
+    --gray: #6B7280;
+    --lgray: #F9FAFB;
+    --border: #E5E7EB;
+    --text: #111827;
+    --muted: #6B7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background: #F0F4F8;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  .header {
+    background: var(--navy);
+    padding: 16px 20px 14px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .header h1 { color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  .header p { color: #B5D4F4; font-size: 12px; }
+  .progress-wrap {
+    background: #fff;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-track { background: #E5E7EB; border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-fill {
+    height: 6px; border-radius: 99px; background: var(--navy);
+    transition: width .4s ease;
+  }
+  .progress-text { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+  .container { max-width: 500px; margin: 0 auto; padding: 0 0 20px; }
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  .sec-header { margin-bottom: 16px; }
+  .sec-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--lblue); color: var(--dblue);
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 99px; margin-bottom: 8px;
+    letter-spacing: .02em;
+  }
+  .sec-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .sec-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .card {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border); padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .q-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.5; }
+  .q-hint { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+
+  .scale-row { display: flex; gap: 5px; }
+  .scale-btn {
+    flex: 1; padding: 10px 4px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    color: var(--muted); transition: all .12s;
+    text-align: center; line-height: 1.2;
+  }
+  .scale-btn span { display: block; font-size: 9px; font-weight: 400; margin-top: 2px; }
+  .scale-btn:active { transform: scale(.96); }
+  .scale-btn.sel {
+    background: var(--navy); color: #fff;
+    border-color: var(--navy);
+  }
+  .scale-hint {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted); margin-top: 4px;
+  }
+
+  .vital-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vital-item label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .vital-item input {
+    width: 100%; font-size: 15px; padding: 9px 11px;
+    border-radius: 8px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--text);
+    -webkit-appearance: none;
+  }
+  .vital-item input:focus { outline: none; border-color: var(--navy); }
+
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-btn {
+    padding: 9px 8px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 12px; cursor: pointer; color: var(--muted);
+    transition: all .12s; text-align: center; line-height: 1.4;
+  }
+  .check-btn:active { transform: scale(.96); }
+  .check-btn.sel { background: var(--lblue); color: var(--dblue); border-color: #B5D4F4; font-weight: 600; }
+  .check-btn.red-flag.sel { background: var(--lred); color: var(--red); border-color: #FECACA; }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .flag-title { font-size: 12px; font-weight: 600; color: var(--red); margin-bottom: 8px; }
+
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--border);
+    padding: 10px 16px 14px;
+    display: flex; gap: 10px; max-width: 500px; margin: 0 auto;
+  }
+  .nav-btn {
+    flex: 1; padding: 13px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    color: var(--muted); transition: all .12s;
+  }
+  .nav-btn.primary {
+    background: var(--navy); color: #fff; border-color: var(--navy);
+  }
+  .nav-btn:active { transform: scale(.98); }
+  .nav-btn:disabled { opacity: .4; pointer-events: none; }
+
+  /* Result styles */
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .result-card {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border); padding: 12px;
+  }
+  .result-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .result-score { font-size: 26px; font-weight: 700; color: var(--text); }
+  .result-tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 99px; margin-top: 4px; font-weight: 600;
+  }
+  .tag-green { background: var(--lgreen); color: var(--green); }
+  .tag-amber { background: var(--lamber); color: var(--amber); }
+  .tag-red { background: var(--lred); color: var(--red); }
+  .tag-blue { background: var(--lblue); color: var(--dblue); }
+
+  .alert-card {
+    background: var(--lred); border: 1px solid #FECACA;
+    border-radius: 12px; padding: 12px; margin-bottom: 8px;
+  }
+  .alert-title { font-size: 13px; font-weight: 700; color: var(--red); margin-bottom: 4px; }
+  .alert-body { font-size: 12px; color: var(--red); line-height: 1.6; }
+
+  .vital-result { font-size: 12px; color: var(--muted); line-height: 2; }
+
+  .note-box {
+    background: var(--lgray); border-radius: 10px;
+    padding: 10px 12px; font-size: 11px; color: var(--muted);
+    line-height: 1.7; margin-top: 10px; border: 1px solid var(--border);
+  }
+
+  /* QR page */
+  .qr-page {
+    text-align: center; padding: 20px 16px;
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border); margin: 16px;
+  }
+  .qr-hosp { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .qr-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 16px; }
+  #qr-container { display: inline-block; padding: 12px; background: #fff; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; }
+  .qr-url { font-size: 11px; color: var(--muted); margin-bottom: 12px; word-break: break-all; }
+  .qr-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .qr-badge { font-size: 11px; padding: 4px 10px; border-radius: 99px; background: var(--lblue); color: var(--dblue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>守谷慶友病院　頭痛診療部門</h1>
+  <p>初診スクリーニング問診票　｜　所要時間：約5分</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="pbar" style="width:16%"></div></div>
+  <div class="progress-text" id="plabel">セクション 1 / 6</div>
+</div>
+
+<div class="container">
+
+  <!-- Section 1: バイタル・基本 -->
+  <div id="sec1" class="section active">
+    <div class="sec-header">
+      <div class="sec-badge">1 / 6　基本情報・バイタル</div>
+      <div class="sec-title">基本的なことを教えてください</div>
+      <div class="sec-desc">バイタルサインは来院時に測定した数値を入力してください</div>
+    </div>
+    <div class="card">
+      <div class="vital-grid">
+        <div class="vital-item"><label>収縮期血圧（mmHg）</label><input type="number" id="sbp" placeholder="例：128" inputmode="numeric"></div>
+        <div class="vital-item"><label>拡張期血圧（mmHg）</label><input type="number" id="dbp" placeholder="例：82" inputmode="numeric"></div>
+        <div class="vital-item"><label>脈拍（回/分）</label><input type="number" id="hr" placeholder="例：72" inputmode="numeric"></div>
+        <div class="vital-item"><label>体温（℃）</label><input type="number" id="bt" placeholder="例：36.4" step="0.1" inputmode="decimal"></div>
+        <div class="vital-item"><label>SpO2（%）</label><input type="number" id="spo2" placeholder="例：98" inputmode="numeric"></div>
+        <div class="vital-item"><label>呼吸数（回/分）</label><input type="number" id="rr" placeholder="例：16" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">年齢層</div>
+      <div class="check-grid" id="age_grp">
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">10代</button>
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">20代</button>
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">30代</button>
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">40代</button>
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">50代</button>
+        <button class="check-btn" onclick="tog(this,'age_grp',false)">60代以上</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">性別</div>
+      <div class="check-grid" style="grid-template-columns:1fr 1fr 1fr" id="sex_grp">
+        <button class="check-btn" onclick="tog(this,'sex_grp',false)">男性</button>
+        <button class="check-btn" onclick="tog(this,'sex_grp',false)">女性</button>
+        <button class="check-btn" onclick="tog(this,'sex_grp',false)">その他</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: 一般問診 -->
+  <div id="sec2" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">2 / 6　一般問診</div>
+      <div class="sec-title">頭痛の基本的な特徴</div>
+      <div class="sec-desc">1：全くない・最も低い　〜　5：非常に強い・最も高い</div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q1. 頭痛の頻度はどのくらいですか？</div>
+      <div class="q-hint">1：月1回未満　／　3：週1〜2回　／　5：ほぼ毎日</div>
+      <div class="scale-row" id="q_freq">
+        <button class="scale-btn" onclick="scl(this,'q_freq')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_freq')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_freq')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_freq')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_freq')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q2. 頭痛の強さはどのくらいですか？</div>
+      <div class="q-hint">1：軽い　／　3：中程度　／　5：我慢できないほど激しい</div>
+      <div class="scale-row" id="q_int">
+        <button class="scale-btn" onclick="scl(this,'q_int')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_int')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_int')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_int')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_int')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q3. 頭痛の持続時間はどのくらいですか？</div>
+      <div class="q-hint">1：30分未満　／　3：4〜72時間　／　5：3日以上続く</div>
+      <div class="scale-row" id="q_dur">
+        <button class="scale-btn" onclick="scl(this,'q_dur')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_dur')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_dur')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_dur')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_dur')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q4. 頭痛はいつ頃から始まりましたか？</div>
+      <div class="q-hint">1：10年以上前　／　3：1〜2年前　／　5：今回が初めて・突然</div>
+      <div class="scale-row" id="q_onset">
+        <button class="scale-btn" onclick="scl(this,'q_onset')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_onset')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_onset')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_onset')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_onset')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q5. 頭痛の場所はどこですか？（複数選択可）</div>
+      <div class="check-grid" id="q_loc" style="margin-top:8px">
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">片側のみ</button>
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">両側・全体</button>
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">前頭部</button>
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">後頭部</button>
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">側頭部</button>
+        <button class="check-btn" onclick="tog(this,'q_loc',true)">頭頂部</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q6. 頭痛の性質はどれに近いですか？（複数選択可）</div>
+      <div class="check-grid" id="q_char" style="margin-top:8px">
+        <button class="check-btn" onclick="tog(this,'q_char',true)">ズキズキ・拍動性</button>
+        <button class="check-btn" onclick="tog(this,'q_char',true)">締め付け・圧迫感</button>
+        <button class="check-btn" onclick="tog(this,'q_char',true)">刺すような痛み</button>
+        <button class="check-btn" onclick="tog(this,'q_char',true)">鈍い重い痛み</button>
+        <button class="check-btn" onclick="tog(this,'q_char',true)">目の奥の痛み</button>
+        <button class="check-btn" onclick="tog(this,'q_char',true)">その他</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q7. 頭痛で日常生活（仕事・家事）はどの程度影響を受けますか？</div>
+      <div class="q-hint">1：全く影響なし　／　3：中程度　／　5：全くできない</div>
+      <div class="scale-row" id="q_adl">
+        <button class="scale-btn" onclick="scl(this,'q_adl')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_adl')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_adl')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_adl')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_adl')">5</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: 片頭痛スクリーニング -->
+  <div id="sec3" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">3 / 6　片頭痛スクリーニング</div>
+      <div class="sec-title">片頭痛に特徴的な症状</div>
+      <div class="sec-desc">1：全くない　／　3：時々ある　／　5：ほぼ毎回ある</div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q8. 頭痛のとき、光がまぶしく感じますか（光過敏）？</div>
+      <div class="scale-row" id="q_photo">
+        <button class="scale-btn" onclick="scl(this,'q_photo')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_photo')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_photo')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_photo')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_photo')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q9. 頭痛のとき、音がうるさく感じますか（音過敏）？</div>
+      <div class="scale-row" id="q_phono">
+        <button class="scale-btn" onclick="scl(this,'q_phono')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_phono')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_phono')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_phono')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_phono')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q10. 頭痛のとき、吐き気や嘔吐がありますか？</div>
+      <div class="scale-row" id="q_nausea">
+        <button class="scale-btn" onclick="scl(this,'q_nausea')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_nausea')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_nausea')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_nausea')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_nausea')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q11. 頭痛のとき、体を動かすと痛みが増しますか？</div>
+      <div class="scale-row" id="q_move">
+        <button class="scale-btn" onclick="scl(this,'q_move')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_move')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_move')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_move')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_move')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q12. 頭痛の前に、視野にギザギザや光の点（閃輝暗点）が見えることがありますか？</div>
+      <div class="scale-row" id="q_aura">
+        <button class="scale-btn" onclick="scl(this,'q_aura')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_aura')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_aura')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_aura')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_aura')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q13. 頭痛は月経周期と関係しますか？（女性の方のみ）</div>
+      <div class="q-hint">1：関係しない・該当なし　／　5：毎回関係する</div>
+      <div class="scale-row" id="q_mens">
+        <button class="scale-btn" onclick="scl(this,'q_mens')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_mens')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_mens')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_mens')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_mens')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q14. 頭痛は特定の誘因（睡眠不足・空腹・ストレス・天気・アルコール）で起きやすいですか？</div>
+      <div class="scale-row" id="q_trig">
+        <button class="scale-btn" onclick="scl(this,'q_trig')">1</button>
+        <button class="scale-btn" onclick="scl(this,'q_trig')">2</button>
+        <button class="scale-btn" onclick="scl(this,'q_trig')">3</button>
+        <button class="scale-btn" onclick="scl(this,'q_trig')">4</button>
+        <button class="scale-btn" onclick="scl(this,'q_trig')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="divider" style="margin:0 0 12px"></div>
+      <div class="flag-title">⚠ 警戒すべき症状（Red Flags）— 当てはまるものをすべて選んでください</div>
+      <div class="check-grid" id="q_red">
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">突然の激しい頭痛（雷鳴頭痛）</button>
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">発熱・首の硬さを伴う</button>
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">手足の麻痺・しびれ</button>
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">言語障害・視力低下</button>
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">意識の変化・混乱</button>
+        <button class="check-btn red-flag" onclick="tog(this,'q_red',true)">50歳以降に初めての頭痛</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: HIT-6 -->
+  <div id="sec4" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">4 / 6　HIT-6</div>
+      <div class="sec-title">頭痛の生活への影響（HIT-6）</div>
+      <div class="sec-desc">過去4週間について、それぞれ最も当てはまるものを1つ選んでください</div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q15. 頭痛がひどくて、何もできなくなることがありましたか？</div>
+      <div class="scale-row" id="hit1">
+        <button class="scale-btn" onclick="scl(this,'hit1')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit1')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit1')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit1')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit1')">5<span>いつも</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q16. 頭痛がひどいとき、目の奥や顔・首・肩が痛くなることがありましたか？</div>
+      <div class="scale-row" id="hit2">
+        <button class="scale-btn" onclick="scl(this,'hit2')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit2')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit2')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit2')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit2')">5<span>いつも</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q17. 頭痛のために、仕事・家事・社会活動に支障が出ましたか？</div>
+      <div class="scale-row" id="hit3">
+        <button class="scale-btn" onclick="scl(this,'hit3')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit3')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit3')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit3')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit3')">5<span>いつも</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q18. 頭痛がひどいとき、横になりたいと思いましたか？</div>
+      <div class="scale-row" id="hit4">
+        <button class="scale-btn" onclick="scl(this,'hit4')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit4')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit4')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit4')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit4')">5<span>いつも</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q19. 頭痛が嫌で、疲れた・うんざりした気持ちになりましたか？</div>
+      <div class="scale-row" id="hit5">
+        <button class="scale-btn" onclick="scl(this,'hit5')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit5')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit5')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit5')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit5')">5<span>いつも</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q20. 頭痛のために、仕事や学業の能率が半分以下になることがありましたか？</div>
+      <div class="scale-row" id="hit6">
+        <button class="scale-btn" onclick="scl(this,'hit6')">1<span>ない</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit6')">2<span>まれに</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit6')">3<span>時々</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit6')">4<span>よく</span></button>
+        <button class="scale-btn" onclick="scl(this,'hit6')">5<span>いつも</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: MIBS-4 -->
+  <div id="sec5" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">5 / 6　MIBS-4</div>
+      <div class="sec-title">発作がないときの状態（MIBS-4）</div>
+      <div class="sec-desc">頭痛がないときでも感じることについてお答えください<br>1：全くない　／　3：時々　／　5：常にある</div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q21. 頭痛がない日でも、いつ頭痛が起きるか不安に感じますか？</div>
+      <div class="scale-row" id="mibs1">
+        <button class="scale-btn" onclick="scl(this,'mibs1')">1</button>
+        <button class="scale-btn" onclick="scl(this,'mibs1')">2</button>
+        <button class="scale-btn" onclick="scl(this,'mibs1')">3</button>
+        <button class="scale-btn" onclick="scl(this,'mibs1')">4</button>
+        <button class="scale-btn" onclick="scl(this,'mibs1')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q22. 頭痛がない日でも、仕事や家事の効率が落ちると感じますか？</div>
+      <div class="scale-row" id="mibs2">
+        <button class="scale-btn" onclick="scl(this,'mibs2')">1</button>
+        <button class="scale-btn" onclick="scl(this,'mibs2')">2</button>
+        <button class="scale-btn" onclick="scl(this,'mibs2')">3</button>
+        <button class="scale-btn" onclick="scl(this,'mibs2')">4</button>
+        <button class="scale-btn" onclick="scl(this,'mibs2')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q23. 頭痛があるために、外出・会食・旅行などを控えることがありますか？</div>
+      <div class="scale-row" id="mibs3">
+        <button class="scale-btn" onclick="scl(this,'mibs3')">1</button>
+        <button class="scale-btn" onclick="scl(this,'mibs3')">2</button>
+        <button class="scale-btn" onclick="scl(this,'mibs3')">3</button>
+        <button class="scale-btn" onclick="scl(this,'mibs3')">4</button>
+        <button class="scale-btn" onclick="scl(this,'mibs3')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q24. 頭痛があるために、人間関係や家族との関係に悩んでいますか？</div>
+      <div class="scale-row" id="mibs4">
+        <button class="scale-btn" onclick="scl(this,'mibs4')">1</button>
+        <button class="scale-btn" onclick="scl(this,'mibs4')">2</button>
+        <button class="scale-btn" onclick="scl(this,'mibs4')">3</button>
+        <button class="scale-btn" onclick="scl(this,'mibs4')">4</button>
+        <button class="scale-btn" onclick="scl(this,'mibs4')">5</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: SDS -->
+  <div id="sec6" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">6 / 6　SDS（心理的評価）</div>
+      <div class="sec-title">最近の気持ち・体調について</div>
+      <div class="sec-desc">過去1週間の状態について答えてください<br>1：全くない　／　3：時々ある　／　5：ほぼいつもある</div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q25. 気分が落ち込んで、憂うつな気持ちになりますか？</div>
+      <div class="scale-row" id="sds1">
+        <button class="scale-btn" onclick="scl(this,'sds1')">1</button><button class="scale-btn" onclick="scl(this,'sds1')">2</button><button class="scale-btn" onclick="scl(this,'sds1')">3</button><button class="scale-btn" onclick="scl(this,'sds1')">4</button><button class="scale-btn" onclick="scl(this,'sds1')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q26. 朝の気分は一番よいほうですか？（逆転項目：1＝よい）</div>
+      <div class="scale-row" id="sds2">
+        <button class="scale-btn" onclick="scl(this,'sds2')">1</button><button class="scale-btn" onclick="scl(this,'sds2')">2</button><button class="scale-btn" onclick="scl(this,'sds2')">3</button><button class="scale-btn" onclick="scl(this,'sds2')">4</button><button class="scale-btn" onclick="scl(this,'sds2')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q27. よく泣いたり、泣きたくなったりしますか？</div>
+      <div class="scale-row" id="sds3">
+        <button class="scale-btn" onclick="scl(this,'sds3')">1</button><button class="scale-btn" onclick="scl(this,'sds3')">2</button><button class="scale-btn" onclick="scl(this,'sds3')">3</button><button class="scale-btn" onclick="scl(this,'sds3')">4</button><button class="scale-btn" onclick="scl(this,'sds3')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q28. 夜よく眠れますか？（逆転項目：1＝よく眠れる）</div>
+      <div class="scale-row" id="sds4">
+        <button class="scale-btn" onclick="scl(this,'sds4')">1</button><button class="scale-btn" onclick="scl(this,'sds4')">2</button><button class="scale-btn" onclick="scl(this,'sds4')">3</button><button class="scale-btn" onclick="scl(this,'sds4')">4</button><button class="scale-btn" onclick="scl(this,'sds4')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q29. 普段と同じように食事ができますか？（逆転項目：1＝普通にできる）</div>
+      <div class="scale-row" id="sds5">
+        <button class="scale-btn" onclick="scl(this,'sds5')">1</button><button class="scale-btn" onclick="scl(this,'sds5')">2</button><button class="scale-btn" onclick="scl(this,'sds5')">3</button><button class="scale-btn" onclick="scl(this,'sds5')">4</button><button class="scale-btn" onclick="scl(this,'sds5')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q30. 異性に関心がありますか？（逆転項目：1＝関心がある）</div>
+      <div class="scale-row" id="sds6">
+        <button class="scale-btn" onclick="scl(this,'sds6')">1</button><button class="scale-btn" onclick="scl(this,'sds6')">2</button><button class="scale-btn" onclick="scl(this,'sds6')">3</button><button class="scale-btn" onclick="scl(this,'sds6')">4</button><button class="scale-btn" onclick="scl(this,'sds6')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q31. 体重が減ってきた気がしますか？</div>
+      <div class="scale-row" id="sds7">
+        <button class="scale-btn" onclick="scl(this,'sds7')">1</button><button class="scale-btn" onclick="scl(this,'sds7')">2</button><button class="scale-btn" onclick="scl(this,'sds7')">3</button><button class="scale-btn" onclick="scl(this,'sds7')">4</button><button class="scale-btn" onclick="scl(this,'sds7')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q32. 便秘がちですか？</div>
+      <div class="scale-row" id="sds8">
+        <button class="scale-btn" onclick="scl(this,'sds8')">1</button><button class="scale-btn" onclick="scl(this,'sds8')">2</button><button class="scale-btn" onclick="scl(this,'sds8')">3</button><button class="scale-btn" onclick="scl(this,'sds8')">4</button><button class="scale-btn" onclick="scl(this,'sds8')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q33. 動悸がしますか？</div>
+      <div class="scale-row" id="sds9">
+        <button class="scale-btn" onclick="scl(this,'sds9')">1</button><button class="scale-btn" onclick="scl(this,'sds9')">2</button><button class="scale-btn" onclick="scl(this,'sds9')">3</button><button class="scale-btn" onclick="scl(this,'sds9')">4</button><button class="scale-btn" onclick="scl(this,'sds9')">5</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-label">Q34. 理由もなく疲れやすいですか？</div>
+      <div class="scale-row" id="sds10">
+        <button class="scale-btn" onclick="scl(this,'sds10')">1</button><button class="scale-btn" onclick="scl(this,'sds10')">2</button><button class="scale-btn" onclick="scl(this,'sds10')">3</button><button class="scale-btn" onclick="scl(this,'sds10')">4</button><button class="scale-btn" onclick="scl(this,'sds10')">5</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="sec_result" class="section">
+    <div class="sec-header">
+      <div class="sec-badge">回答完了</div>
+      <div class="sec-title">問診が完了しました</div>
+      <div class="sec-desc">担当医師が診察前にこの結果を確認します</div>
+    </div>
+    <div id="res_red_wrap" style="display:none">
+      <div class="alert-card">
+        <div class="alert-title">警告：注意が必要な症状があります</div>
+        <div class="alert-body" id="res_red_body"></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="result-label">HIT-6</div>
+        <div class="result-score" id="res_hit_score">—</div>
+        <div id="res_hit_tag"></div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">MIBS-4</div>
+        <div class="result-score" id="res_mibs_score">—</div>
+        <div id="res_mibs_tag"></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="result-label">SDS</div>
+        <div class="result-score" id="res_sds_score">—</div>
+        <div id="res_sds_tag"></div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">片頭痛スクリーニング</div>
+        <div class="result-score" id="res_mig_score">—</div>
+        <div id="res_mig_tag"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="result-label">バイタルサイン</div>
+      <div class="vital-result" id="res_vital" style="margin-top:6px"></div>
+    </div>
+    <div class="note-box">
+      この結果は参考情報です。正確な診断は医師による診察で行われます。<br>
+      守谷慶友病院　頭痛診療部門　TEL: 0297-45-4111
+    </div>
+  </div>
+
+  <!-- QR Page -->
+  <div id="sec_qr" class="section">
+    <div class="qr-page">
+      <div class="qr-hosp">守谷慶友病院　頭痛診療部門</div>
+      <div class="qr-title">初診スクリーニング問診票</div>
+      <div id="qr-container"></div>
+      <div class="qr-url">moriya-keiyu-headache.jp/screening</div>
+      <div class="qr-badges">
+        <span class="qr-badge">所要時間 約5分</span>
+        <span class="qr-badge">スマホ対応</span>
+        <span class="qr-badge">診察前にご記入ください</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-bar" id="nav_bar">
+  <button class="nav-btn" id="btn_prev" onclick="go(-1)" style="display:none">戻る</button>
+  <button class="nav-btn primary" id="btn_next" onclick="go(1)">次へ</button>
+</div>
+
+<script>
+let cur = 1;
+const TOTAL = 6;
+const secIds = ['sec1','sec2','sec3','sec4','sec5','sec6','sec_result'];
+
+function scl(btn, grp) {
+  document.querySelectorAll('#'+grp+' .scale-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function tog(btn, grp, multi) {
+  if (!multi) {
+    document.querySelectorAll('#'+grp+' .check-btn').forEach(b => b.classList.remove('sel'));
+  }
+  btn.classList.toggle('sel');
+}
+function getVal(id) {
+  const el = document.querySelector('#'+id+' .scale-btn.sel');
+  return el ? parseInt(el.textContent) : 0;
+}
+function showSec(id) {
+  secIds.forEach(s => { const e = document.getElementById(s); if(e) e.classList.remove('active'); });
+  const e = document.getElementById(id);
+  if (e) { e.classList.add('active'); window.scrollTo(0,0); }
+}
+function updateProgress() {
+  const pct = Math.round(cur / TOTAL * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('plabel').textContent = 'セクション ' + cur + ' / ' + TOTAL;
+}
+function updateNav() {
+  document.getElementById('btn_prev').style.display = cur > 1 ? '' : 'none';
+  document.getElementById('btn_next').textContent = cur === TOTAL ? '結果を見る' : '次へ';
+}
+function go(dir) {
+  if (dir === 1 && cur === TOTAL) {
+    calcResult();
+    showSec('sec_result');
+    document.getElementById('nav_bar').style.display = 'none';
+    return;
+  }
+  if (dir === -1 && cur <= 1) return;
+  cur += dir;
+  showSec(secIds[cur - 1]);
+  updateProgress();
+  updateNav();
+}
+function tag(text, cls) {
+  return '<span class="result-tag ' + cls + '">' + text + '</span>';
+}
+function calcResult() {
+  const hit = getVal('hit1')+getVal('hit2')+getVal('hit3')+getVal('hit4')+getVal('hit5')+getVal('hit6');
+  const mibs = getVal('mibs1')+getVal('mibs2')+getVal('mibs3')+getVal('mibs4');
+  const sds = getVal('sds1')+getVal('sds2')+getVal('sds3')+getVal('sds4')+getVal('sds5')+
+              getVal('sds6')+getVal('sds7')+getVal('sds8')+getVal('sds9')+getVal('sds10');
+  const mig = getVal('q_photo')+getVal('q_phono')+getVal('q_nausea')+getVal('q_move');
+
+  document.getElementById('res_hit_score').textContent = hit || '—';
+  document.getElementById('res_hit_tag').innerHTML = hit >= 26 ? tag('重度障害','tag-red') : hit >= 21 ? tag('中等度障害','tag-amber') : hit >= 15 ? tag('軽度障害','tag-green') : hit > 0 ? tag('障害なし','tag-green') : '';
+
+  document.getElementById('res_mibs_score').textContent = mibs || '—';
+  document.getElementById('res_mibs_tag').innerHTML = mibs >= 14 ? tag('高度障害','tag-red') : mibs >= 9 ? tag('中等度障害','tag-amber') : mibs >= 5 ? tag('軽度障害','tag-green') : mibs > 0 ? tag('障害なし','tag-green') : '';
+
+  document.getElementById('res_sds_score').textContent = sds ? sds+'点' : '—';
+  document.getElementById('res_sds_tag').innerHTML = sds >= 35 ? tag('要注意','tag-red') : sds >= 25 ? tag('軽度傾向','tag-amber') : sds > 0 ? tag('正常範囲','tag-green') : '';
+
+  document.getElementById('res_mig_score').textContent = mig ? mig+'点' : '—';
+  document.getElementById('res_mig_tag').innerHTML = mig >= 14 ? tag('可能性高','tag-red') : mig >= 9 ? tag('疑い','tag-amber') : mig > 0 ? tag('低リスク','tag-green') : '';
+
+  const reds = [...document.querySelectorAll('#q_red .check-btn.sel')].map(b => b.textContent.trim());
+  if (reds.length > 0) {
+    document.getElementById('res_red_wrap').style.display = '';
+    document.getElementById('res_red_body').textContent = reds.join(' / ');
+  }
+
+  const vital = [];
+  const sbp = document.getElementById('sbp').value;
+  const dbp = document.getElementById('dbp').value;
+  const hr  = document.getElementById('hr').value;
+  const bt  = document.getElementById('bt').value;
+  const spo2= document.getElementById('spo2').value;
+  const rr  = document.getElementById('rr').value;
+  if (sbp||dbp) vital.push('血圧：'+(sbp||'?')+'/'+(dbp||'?')+' mmHg');
+  if (hr)   vital.push('脈拍：'+hr+' 回/分');
+  if (bt)   vital.push('体温：'+bt+' ℃');
+  if (spo2) vital.push('SpO2：'+spo2+' %');
+  if (rr)   vital.push('呼吸：'+rr+' 回/分');
+  document.getElementById('res_vital').innerHTML = vital.length ? vital.join('<br>') : '未入力';
+}
+
+window.addEventListener('load', function() {
+  try {
+    new QRCode(document.getElementById('qr-container'), {
+      text: 'https://moriya-keiyu-headache.jp/screening',
+      width: 200, height: 200,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch(e) {}
+  updateNav();
+});
+</script>
+</body>
+</html>
